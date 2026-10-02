@@ -11,10 +11,3 @@ Enable ZLIB_INSTALL
 In VS switch OpenAL to static library and disable exceptions
 
 OpenAL and googltest builds only with exceptions enabled
-
-1. Separate build googltest and OpenAL with exceptions enabled
-2. Build rest except Assimp and libzip
-3. Run Install
-4. Set CMAKE_PREFIX_PATH to install dir c:\Program Files\Nucleus3rdpartyLibraries\
-5. Rename zs.lib to zlibstatic.lib in install dir
-6. Enable libzip directory and build

@@ -11,8 +11,7 @@ set SUBPATH=%PLATFORM%\Lib
 
 setlocal enabledelayedexpansion
 
-for %%A in (
-    "%BUILD_DIR%\openal-soft\fmt-11.2.0\alsoft.fmt.dir\%CONFIG%\alsoft.fmt.lib"     "OpenAL"
+for %%A in (    
     "%BUILD_DIR%\Assimp\lib\%CONFIG%\assimp-vc145-mt.lib"                           "Assimp"
     "%BUILD_DIR%\lib\%CONFIG%\alsoft.common.lib"                                    "OpenAL"
     "%BUILD_DIR%\lib\%CONFIG%\alsoft.excommon.lib"                                  "OpenAL"
@@ -24,14 +23,12 @@ for %%A in (
     "%BUILD_DIR%\lib\%CONFIG%\BulletInverseDynamics.lib"                            "Bullet"
     "%BUILD_DIR%\lib\%CONFIG%\BulletSoftBody.lib"                                   "Bullet"
     "%BUILD_DIR%\lib\%CONFIG%\LinearMath.lib"                                       "Bullet"
-    "%BUILD_DIR%\lib\%CONFIG%\gmock.lib"                                            "googletest"
-    "%BUILD_DIR%\lib\%CONFIG%\gmock_main.lib"                                       "googletest"
+    "%BUILD_DIR%\lib\%CONFIG%\gmock.lib"                                            "googletest"    
     "%BUILD_DIR%\lib\%CONFIG%\gtest.lib"                                            "googletest"
     "%BUILD_DIR%\lib\%CONFIG%\gtest_main.lib"                                       "googletest"
     "%BUILD_DIR%\lib\%CONFIG%\ImGui.lib"                                            "imgui"
     "%BUILD_DIR%\lib\%CONFIG%\libprotobuf.lib"                                      "Protobuf"
-    "%BUILD_DIR%\lib\%CONFIG%\libprotobuf-lite.lib"                                 "Protobuf"
-    "%BUILD_DIR%\lib\%CONFIG%\libprotoc.lib"                                        "Protobuf"
+    "%BUILD_DIR%\lib\%CONFIG%\libprotobuf-lite.lib"                                 "Protobuf"    
     "%BUILD_DIR%\lib\%CONFIG%\Lua.lib"                                              "lua"
     "%BUILD_DIR%\lib\%CONFIG%\ogg.lib"                                              "vorbis"
     "%BUILD_DIR%\lib\%CONFIG%\vorbis.lib"                                           "vorbis"
