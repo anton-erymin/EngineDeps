@@ -2,8 +2,13 @@
 
 set NUCLEUS_LIBS_DIR=C:\NET\Billiards\Libs
 set PLATFORM=Windows
-set CONFIG=Debug
+set CONFIG=Release
+set BUILD_DIR=Build
+set SUBPATH=%PLATFORM%\Lib
 set DEBUG_MODE=0
+
+set "DEBUG_SUFFIX="
+set "D_SUFFIX="
 
 if %CONFIG% == "Release" (
     set SUFFIX=_s    
@@ -13,18 +18,19 @@ if %CONFIG% == "Release" (
     set D_SUFFIX=d
     )
 
-set BUILD_DIR=Build
-set SUBPATH=%PLATFORM%\Lib
+set "DEBUG_SUFFIX="
+set "D_SUFFIX="
 
 setlocal enabledelayedexpansion
 
 if %DEBUG_MODE% neq 0 echo Working in debug mode (no actulaly copies)
 
+echo %DEBUG_SUFFIX%
+
 for %%A in (    
-    "%BUILD_DIR%\Assimp\lib\%CONFIG%\assimp-vc145-mt%DEBUG_SUFFIX%.lib"                           "Assimp"
-    "%BUILD_DIR%\lib\%CONFIG%\alsoft.common%DEBUG_SUFFIX%.lib"                                    "OpenAL"
-    "%BUILD_DIR%\lib\%CONFIG%\alsoft.excommon%DEBUG_SUFFIX%.lib"                                  "OpenAL"
+    "%BUILD_DIR%\Assimp\lib\%CONFIG%\assimp-vc145-mt%DEBUG_SUFFIX%.lib"                           "Assimp"    
     "%BUILD_DIR%\lib\%CONFIG%\OpenAL32%DEBUG_SUFFIX%.lib"                                         "OpenAL"
+    "%BUILD_DIR%\lib\%CONFIG%\OpenAL32%DEBUG_SUFFIX%.dll"                                         "OpenAL"
     "%BUILD_DIR%\lib\%CONFIG%\basisu_encoder%DEBUG_SUFFIX%.lib"                                   "basis_universal"
     "%BUILD_DIR%\lib\%CONFIG%\Bullet3Common%DEBUG_SUFFIX%.lib"                                    "Bullet"
     "%BUILD_DIR%\lib\%CONFIG%\BulletCollision%DEBUG_SUFFIX%.lib"                                  "Bullet"
@@ -48,6 +54,9 @@ for %%A in (
     "%BUILD_DIR%\lib\%CONFIG%\yaml-cpp%DEBUG_SUFFIX%.lib"                                         "yaml-cpp"
     "%BUILD_DIR%\lib\%CONFIG%\zip%DEBUG_SUFFIX%.lib"                                              "libzip"
     "%BUILD_DIR%\lib\%CONFIG%\zlibstatic%D_SUFFIX%.lib"                                           "Zlib"
+    "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-core%D_SUFFIX%.lib"                                     "SPIRV-Cross"
+    "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-glsl%D_SUFFIX%.lib"                                     "SPIRV-Cross"
+    "%BUILD_DIR%\lib\%CONFIG%\shaderc_combined%DEBUG_SUFFIX%.lib"                                 "shaderc"
 ) do (
     if not defined SRC (
         set "SRC=%%~A"        
