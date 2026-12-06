@@ -50,6 +50,7 @@ add_subdirectory(SPIRV-Cross)
 add_subdirectory(shaderc)
 add_subdirectory(zlib)
 add_subdirectory(libzip)
+add_subdirectory(lz4)
 
 EnableExceptions()
 # Build only with exceptions

@@ -1,14 +1,14 @@
 @echo off
 
-set NUCLEUS_LIBS_DIR=C:\NET\Billiards\Libs
+set NUCLEUS_LIBS_DIR=C:\NET\EngineDeps-v1
 set PLATFORM=Windows
 set CONFIG=Release
 set BUILD_DIR=Build
 set SUBPATH=%PLATFORM%\Lib
 set DEBUG_MODE=0
 
-set "DEBUG_SUFFIX="
-set "D_SUFFIX="
+rem set "DEBUG_SUFFIX="
+rem set "D_SUFFIX="
 
 if %CONFIG% == "Release" (
     set SUFFIX=_s    
@@ -18,8 +18,8 @@ if %CONFIG% == "Release" (
     set D_SUFFIX=d
     )
 
-set "DEBUG_SUFFIX="
-set "D_SUFFIX="
+rem set "DEBUG_SUFFIX="
+rem set "D_SUFFIX="
 
 setlocal enabledelayedexpansion
 
@@ -57,6 +57,7 @@ for %%A in (
     "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-core%D_SUFFIX%.lib"                                     "SPIRV-Cross"
     "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-glsl%D_SUFFIX%.lib"                                     "SPIRV-Cross"
     "%BUILD_DIR%\lib\%CONFIG%\shaderc_combined%DEBUG_SUFFIX%.lib"                                 "shaderc"
+    "%BUILD_DIR%\lz4\%CONFIG%\lz4.lib"                                                            "lz4"
 ) do (
     if not defined SRC (
         set "SRC=%%~A"        
