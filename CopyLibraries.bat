@@ -60,7 +60,7 @@ for %%A in (
     "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-core%D_SUFFIX%.lib"                                     "SPIRV-Cross"
     "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-glsl%D_SUFFIX%.lib"                                     "SPIRV-Cross"
     "%BUILD_DIR%\lib\%CONFIG%\shaderc_combined%DEBUG_SUFFIX%.lib"                                 "shaderc"
-    "%BUILD_DIR%\lib\%CONFIG%\lz4.lib"                                                            "lz4"
+    "%BUILD_DIR%\lib\%CONFIG%\lz4%DEBUG_SUFFIX%.lib"                                                            "lz4"
 ) do (
     if not defined SRC (
         set "SRC=%%~A"        
