@@ -73,10 +73,6 @@ endif()
 add_subdirectory(lib)
 add_subdirectory(ogg)
 
-if(BUILD_TESTING)
-    add_subdirectory(test)
-endif()
-
 configure_pkg_config_file(vorbis.pc.in)
 configure_pkg_config_file(vorbisenc.pc.in)
 configure_pkg_config_file(vorbisfile.pc.in)

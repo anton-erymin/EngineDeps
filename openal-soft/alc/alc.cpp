@@ -1794,14 +1794,27 @@ auto UpdateDeviceParams(gsl::not_null<al::Device*> device,
         /* Free all wet buffers. Any in use will be reallocated with an updated
          * configuration in aluInitEffectPanning.
          */
+#if 0
         std::ranges::for_each(context->mEffectSlotClusters
             | std::views::transform(&ContextBase::EffectSlotCluster::operator*)
-            | std::views::join, [](EffectSlotBase &slot)
+            | std::views::join, [](EffectSlotBase& slot)
+            {
+                slot.mWetBuffer.clear();
+                slot.mWetBuffer.shrink_to_fit();
+                slot.Wet.Buffer = {};
+            });
+#endif // 0
+
+        // NUCLEUS
+        for (auto& cluster : context->mEffectSlotClusters)
         {
-            slot.mWetBuffer.clear();
-            slot.mWetBuffer.shrink_to_fit();
-            slot.Wet.Buffer = {};
-        });
+            for (EffectSlotBase& slot : *cluster)
+            {
+                slot.mWetBuffer.clear();
+                slot.mWetBuffer.shrink_to_fit();
+                slot.Wet.Buffer = {};
+            }
+        }
 
         if(auto *slot = context->mDefaultSlot.get())
         {
@@ -1819,27 +1832,53 @@ auto UpdateDeviceParams(gsl::not_null<al::Device*> device,
 
         if(auto *curarray = context->mActiveAuxSlots.load(std::memory_order_relaxed))
             std::ranges::fill(*curarray | std::views::drop(curarray->size()>>1), nullptr);
-        std::ranges::for_each(context->mEffectSlotList,[device,context](EffectSlotSubList &sublist)
+#if 0
+        std::ranges::for_each(context->mEffectSlotList, [device, context](EffectSlotSubList& sublist)
+            {
+                auto usemask = ~sublist.mFreeMask;
+                while (usemask != 0)
+                {
+                    const auto idx = usemask.countr_zero();
+                    auto& slot = (*sublist.mEffectSlots)[idx.c_val];
+                    usemask &= ~(1_u64 << idx);
+
+                    const auto slotbase = slot.mSlot;
+                    aluInitEffectPanning(slotbase, context);
+
+                    if (auto* props = slotbase->Update.exchange(nullptr, std::memory_order_relaxed))
+                        AtomicReplaceHead(context->mFreeEffectSlotProps, props);
+
+                    auto& state = *slot.mEffect.State;
+                    state.mOutTarget = device->Dry.Buffer;
+                    state.deviceUpdate(device, slot.mBuffer.get());
+                    slot.mPropsDirty = true;
+                }
+            });
+#endif // 0
+
+        // NUCLEUS
+        for (EffectSlotSubList& sublist : context->mEffectSlotList)
         {
             auto usemask = ~sublist.mFreeMask;
-            while(usemask != 0)
+            while (usemask != 0)
             {
                 const auto idx = usemask.countr_zero();
-                auto &slot = (*sublist.mEffectSlots)[idx.c_val];
+                auto& slot = (*sublist.mEffectSlots)[idx.c_val];
                 usemask &= ~(1_u64 << idx);
 
                 const auto slotbase = slot.mSlot;
                 aluInitEffectPanning(slotbase, context);
 
-                if(auto *props = slotbase->Update.exchange(nullptr, std::memory_order_relaxed))
+                if (auto* props = slotbase->Update.exchange(nullptr, std::memory_order_relaxed))
                     AtomicReplaceHead(context->mFreeEffectSlotProps, props);
 
-                auto &state = *slot.mEffect.State;
+                auto& state = *slot.mEffect.State;
                 state.mOutTarget = device->Dry.Buffer;
                 state.deviceUpdate(device, slot.mBuffer.get());
                 slot.mPropsDirty = true;
             }
-        });
+        }
+
 
         /* Clear all effect slot props to let them get allocated again. */
         context->mEffectSlotPropClusters.clear();

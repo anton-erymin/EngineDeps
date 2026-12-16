@@ -1,5 +1,6 @@
 Build/
 Binaries/
+out/
 *.lib
 *.so
 *.a

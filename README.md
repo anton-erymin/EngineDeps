@@ -10,6 +10,5 @@ Disable all *TEST*, *EXAMPLE*, *DEMO*, *SHARED*, *EXTRA*, *INSTALL*, *ENABLE* va
 It can takes several iterations to disable all variables and run CMake without errors.
 Some ENABLE vars
 Enable ZLIB_INSTALL
-In VS switch OpenAL to static library and disable exceptions
 
 OpenAL and googltest builds only with exceptions enabled
