@@ -1,0 +1,69 @@
+cmake_minimum_required(VERSION 3.20)
+
+# Включаем современное управление рантаймом MSVC (/MDd и /MT без конфликтов)
+cmake_policy(SET CMP0091 NEW)
+
+project(EngineDeps)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# 1. Настройка рантайма и LTCG на уровне всего проекта (без варнингов D9025)
+if(MSVC)
+    # Debug -> /MDd, Release -> /MT
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:DebugDLL>")
+    
+    # LTCG (/GL) только в Release (и для статической линковки /LTCG)
+    add_compile_options($<$<CONFIG:Release>:/GL>)
+    add_link_options($<$<CONFIG:Release>:/LTCG>)
+    
+    # Вычищаем стандартные /GR и /EHsc из базовых флагов CMake, 
+    # чтобы управлять ими чисто без warning D9025
+    foreach(flag_var CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE)
+        string(REGEX REPLACE "/GR-?" "" ${flag_var} "${${flag_var}}")
+        string(REGEX REPLACE "/EH[a-z-]+" "" ${flag_var} "${${flag_var}}")
+    endforeach()
+endif()
+
+# 2. Функция-обертка (используем function, а не macro, чтобы переменные не утекали!)
+# Параметры: путь_к_папке | EXCEPTIONS ON/OFF | RTTI ON/OFF
+function(add_dep SUBDIR)
+    cmake_parse_arguments(DEP "" "EXCEPTIONS;RTTI" "" ${ARGN})
+    
+    if(MSVC)
+        if(DEP_EXCEPTIONS STREQUAL "ON")
+            add_compile_options(/EHsc)
+        else()
+            add_compile_options(/EHs-c- /D_HAS_EXCEPTIONS=0)
+        endif()
+
+        if(DEP_RTTI STREQUAL "ON")
+            add_compile_options(/GR)
+        else()
+            add_compile_options(/GR-)
+        endif()
+    endif()
+
+    add_subdirectory(${SUBDIR})
+endfunction()
+
+# --- Блок 1: Без исключений, без RTTI ---
+add_dep(Bullet          EXCEPTIONS OFF RTTI OFF)
+add_dep(imgui           EXCEPTIONS OFF RTTI OFF)
+add_dep(opus            EXCEPTIONS OFF RTTI OFF)
+add_dep(lua             EXCEPTIONS OFF RTTI OFF)
+add_dep(protobuf/cmake  EXCEPTIONS OFF RTTI OFF)
+add_dep(vorbis          EXCEPTIONS OFF RTTI OFF)
+add_dep(xatlas          EXCEPTIONS OFF RTTI OFF)
+add_dep(yaml-cpp        EXCEPTIONS OFF RTTI OFF)
+add_dep(basis_universal EXCEPTIONS OFF RTTI OFF)
+add_dep(SPIRV-Cross     EXCEPTIONS OFF RTTI OFF)
+add_dep(shaderc/src     EXCEPTIONS OFF RTTI OFF)
+add_dep(lz4             EXCEPTIONS OFF RTTI OFF)
+
+# --- Блок 2: С исключениями, без RTTI ---
+add_dep(openal-soft     EXCEPTIONS ON  RTTI OFF)
+add_dep(googletest      EXCEPTIONS ON  RTTI OFF)
+
+# --- Блок 3: С исключениями и с RTTI ---
+add_dep(Assimp          EXCEPTIONS ON  RTTI ON)

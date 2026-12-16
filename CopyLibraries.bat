@@ -1,31 +1,34 @@
 @echo off
-
-set NUCLEUS_LIBS_DIR=C:\NET\EngineDeps-v1
-set PLATFORM=Windows
-set CONFIG=Release
-set BUILD_DIR=Build
-set SUBPATH=%PLATFORM%\Lib
-set DEBUG_MODE=0
-
-rem set "DEBUG_SUFFIX="
-rem set "D_SUFFIX="
-
-if %CONFIG% == "Release" (
-    set SUFFIX=_s    
-    ) else (
-    set SUFFIX=_d
-    set DEBUG_SUFFIX=_Debug
-    set D_SUFFIX=d
-    )
-
-rem set "DEBUG_SUFFIX="
-rem set "D_SUFFIX="
-
 setlocal enabledelayedexpansion
 
-if %DEBUG_MODE% neq 0 echo Working in debug mode (no actulaly copies)
+set "CONFIG=%~1"
+if "%CONFIG%"=="" set "CONFIG=Release"
 
-echo %DEBUG_SUFFIX%
+set "NUCLEUS_LIBS_DIR=C:\NET\EngineDeps-v4"
+set "PLATFORM=Windows"
+set "BUILD_DIR=Build"
+set "SUBPATH=%PLATFORM%\Lib"
+set "DEBUG_MODE=0"
+
+set "SUFFIX="
+set "DEBUG_SUFFIX="
+set "D_SUFFIX="
+
+if /i "%CONFIG%"=="Release" (
+    set "SUFFIX=_s"
+) else if /i "%CONFIG%"=="Debug" (
+    set "SUFFIX=_d"
+    set "DEBUG_SUFFIX=_Debug"
+    set "D_SUFFIX=d"
+) else ( 
+    echo [ERROR] Unknown config: "%CONFIG%". Use Release or Debug.
+    exit /b 1
+)
+
+echo === Copying %CONFIG% dependencies (Suffix: %SUFFIX%) ===
+if %DEBUG_MODE% neq 0 echo [DRY RUN] Working in debug mode (no actual copies)
+
+set /a ERR_COUNT=0
 
 for %%A in (    
     "%BUILD_DIR%\Assimp\lib\%CONFIG%\assimp-vc145-mt%DEBUG_SUFFIX%.lib"                           "Assimp"    
@@ -57,7 +60,7 @@ for %%A in (
     "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-core%D_SUFFIX%.lib"                                     "SPIRV-Cross"
     "%BUILD_DIR%\lib\%CONFIG%\spirv-cross-glsl%D_SUFFIX%.lib"                                     "SPIRV-Cross"
     "%BUILD_DIR%\lib\%CONFIG%\shaderc_combined%DEBUG_SUFFIX%.lib"                                 "shaderc"
-    "%BUILD_DIR%\lz4\%CONFIG%\lz4.lib"                                                            "lz4"
+    "%BUILD_DIR%\lib\%CONFIG%\lz4.lib"                                                            "lz4"
 ) do (
     if not defined SRC (
         set "SRC=%%~A"        
@@ -65,18 +68,28 @@ for %%A in (
         set DEST_DIR=%NUCLEUS_LIBS_DIR%\%%~A\%SUBPATH%
         
         if exist !SRC! (            
-            if not exist "!DEST_DIR!\" (                
-                echo Error: Destination dir engine library !DEST_DIR! does not exist! ) else (
-                
-                for %%F in (!SRC!) do (                    
-                    echo Copying: !SRC! into !DEST_DIR!\%%~nF%SUFFIX%%%~xF
-                    if %DEBUG_MODE% equ 0 copy "%%F" "!DEST_DIR!\%%~nF%SUFFIX%%%~xF" /Y
-                )
+            if not exist "!DEST_DIR!\" (
+                echo [MKDIR] Creating "!DEST_DIR!"
+                 if %DEBUG_MODE% equ 0 mkdir "!DEST_DIR!"
             )
-        ) else echo Error: Library "!SRC!" does not exist
+                
+            for %%F in (!SRC!) do (                    
+                echo Copying: !SRC! into !DEST_DIR!\%%~nF%SUFFIX%%%~xF
+                if %DEBUG_MODE% equ 0 copy "%%F" "!DEST_DIR!\%%~nF%SUFFIX%%%~xF" /Y
+            )        
+        ) else (
+            echo [MISSING] "!SRC!"
+            set /a ERR_COUNT+=1
+        )
         
         set "SRC="
     )    
+)
+
+if %ERR_COUNT% gtr 0 (
+    echo Done with %ERR_COUNT% missing file^(s^).
+) else (
+    echo All libraries copied successfully!
 )
 
 endlocal

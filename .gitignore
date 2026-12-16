@@ -6,3 +6,5 @@ out/
 *.a
 *.dll
 .vs/
+*.exe
+*.ilk
